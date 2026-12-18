@@ -124,7 +124,57 @@ def check_our_rules(candles):
 
 @app.route("/")
 def home():
-    return "Candle Research Bot is Running!"
+    return """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Candle Research Bot</title>
+        <style>
+            body { background:#0f172a; color:#fff; font-family:sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+            .card { background:#1e293b; padding:20px; border-radius:14px; width:280px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.5); border:1px solid #334155; }
+            h2 { margin:0 0 15px; color:#60a5fa; font-size:18px; }
+            select { width:100%; padding:10px; background:#0f172a; color:#fff; border:1px solid #475569; border-radius:8px; font-size:15px; margin-bottom:15px; }
+            #sig { font-size:28px; font-weight:bold; padding:18px; border-radius:10px; background:#334155; margin-bottom:12px; }
+            #reason { font-size:13px; color:#cbd5e1; min-height:36px; }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h2>ক্যান্ডেল রিসার্চ বট v1</h2>
+            <select id="pair" onchange="fetchSignal()">
+                <option value="EURUSD">EUR/USD</option>
+                <option value="AUDUSD">AUD/USD</option>
+                <option value="GBPJPY">GBP/JPY</option>
+                <option value="EURJPY">EUR/JPY</option>
+                <option value="BTCUSDT">BTC/USDT</option>
+                <option value="ZECUSDT">ZEC/USDT</option>
+            </select>
+            <div id="sig">LOADING...</div>
+            <div id="reason">ডেটা আনা হচ্ছে...</div>
+        </div>
+        <script>
+            async function fetchSignal() {
+                const pair = document.getElementById('pair').value;
+                try {
+                    const res = await fetch('/signal?pair=' + pair);
+                    const data = await res.json();
+                    const sigEl = document.getElementById('sig');
+                    sigEl.innerText = data.signal;
+                    document.getElementById('reason').innerText = data.reason;
+                    if (data.signal === 'UP') sigEl.style.background = '#16a34a';
+                    else if (data.signal === 'DOWN') sigEl.style.background = '#dc2626';
+                    else sigEl.style.background = '#334155';
+                } catch (e) {
+                    document.getElementById('reason').innerText = 'কানেকশন এরর...';
+                }
+            }
+            fetchSignal();
+            setInterval(fetchSignal, 5000);
+        </script>
+    </body>
+    </html>
+    """
 
 @app.route("/signal")
 def signal():
